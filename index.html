@@ -93,7 +93,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--marinho);margin:12px 
     <section class="painel">
       <h2 class="aba"><span><b class="etapa">1</b> Escolha o torneio</span></h2>
       <div id="torneios" class="torneios" role="group" aria-label="Torneios com inscrições abertas">
-        <p class="suave">Carregando torneios…</p>
+        <p class="suave" style="grid-column:1/-1">Carregando torneios…</p>
       </div>
     </section>
 
@@ -280,13 +280,16 @@ details summary{cursor:pointer;font-weight:700;color:var(--marinho);margin:12px 
     box.replaceChildren();
     if (!torneios.length) {
       const p = document.createElement('p'); p.className = 'suave';
+      p.style.gridColumn = '1 / -1';
       p.textContent = 'Nenhum torneio com inscrições abertas no momento. Acompanhe as novidades da loja!';
       box.appendChild(p);
       $('painelTorneio').hidden = true;
       $('restoFormulario').disabled = true;
+      $('restoFormulario').hidden = true;
       $('avisoEscolha').hidden = true;
       return;
     }
+    $('restoFormulario').hidden = false;
     torneios.forEach(function (t) {
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'torneio'; b.dataset.id = t.id;
