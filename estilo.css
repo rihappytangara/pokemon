@@ -1,0 +1,66 @@
+:root{
+  --azul:#2a75bb;--marinho:#1b4f91;--amarelo:#ffcb05;--vermelho:#e3350d;--verde:#18794e;
+  --tinta:#1f2937;--suave:#64748b;--linha:#dbe5f1;--fundo:#f3f7fc;--branco:#fff;
+  --raio:14px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;background:linear-gradient(180deg,#fffbe6 0,#f8fbff 220px,var(--fundo) 100%);
+  font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--tinta)}
+main{max-width:1000px;margin:0 auto;padding:20px 14px 48px}
+a{color:var(--azul)}
+h1,h2,h3{color:var(--marinho);line-height:1.2}
+h1{font-size:clamp(26px,5vw,38px);margin:10px 0 6px}
+h2{font-size:20px;margin:0 0 12px;display:flex;align-items:center;gap:10px}
+h3{font-size:16px;margin:16px 0 8px}
+p{margin:6px 0}
+.etapa{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;
+  background:var(--amarelo);color:var(--marinho);font-size:14px;font-weight:800;flex:0 0 auto}
+.topo{padding:6px 2px 14px}
+.selo{display:inline-block;border-radius:999px;background:var(--marinho);color:#fff;padding:5px 12px;
+  font-size:12px;font-weight:800;letter-spacing:.04em}
+.painel{background:var(--branco);border:1px solid var(--linha);border-radius:18px;padding:20px;
+  margin-bottom:16px;box-shadow:0 4px 16px #1b4f910d}
+.suave,.ajuda{color:var(--suave);font-size:14px}
+.ajuda{font-size:13px;margin-top:6px}
+label{display:block;font-weight:700;margin:0 0 6px}
+.campo{margin:0 0 16px}
+.grade2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+input[type=text],input[type=tel],input[type=password],input[type=number],input[type=date],input[type=time],
+input[type=search],select,textarea{display:block;width:100%;border:1px solid #cbd5e1;border-radius:10px;
+  padding:12px 13px;font:inherit;background:#fff;color:var(--tinta)}
+input:focus,select:focus,textarea:focus{outline:3px solid #2a75bb2e;border-color:var(--azul)}
+input[aria-invalid=true]{border-color:var(--vermelho)}
+textarea{min-height:140px;resize:vertical}
+textarea.mono{font:13px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;min-height:220px}
+button,.botao{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:10px;
+  padding:11px 16px;background:var(--azul);color:#fff;font-family:inherit;font-weight:700;font-size:14px;line-height:1.2;text-decoration:none;cursor:pointer}
+button:hover,.botao:hover{background:var(--marinho)}
+button.secundario,.botao.secundario{background:#edf4ff;color:var(--marinho);border:1px solid #cbdcf4}
+button.secundario:hover{background:#e0ecfd}
+button.perigo{background:#fff1ee;color:#b42318;border:1px solid #f6c8bd}
+button:disabled{opacity:.6;cursor:not-allowed}
+button.grande{width:100%;padding:15px;font-size:16px;background:linear-gradient(135deg,var(--azul),var(--marinho))}
+.acoes{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.aviso{border-left:4px solid var(--amarelo);background:#fff9df;padding:12px 14px;border-radius:8px;font-size:14px}
+.erro{border-left:4px solid var(--vermelho);background:#fff1ee;padding:12px 14px;border-radius:8px;font-size:14px;color:#8a1c0a}
+.ok{border-left:4px solid var(--verde);background:#e8f6ee;padding:12px 14px;border-radius:8px;font-size:14px;color:#0f5132}
+.etiqueta{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;
+  background:#e8f6ee;color:#0f5132;white-space:nowrap}
+.etiqueta.cheio{background:#fff1ee;color:#b42318}
+.etiqueta.neutra{background:#eef2f7;color:#475569}
+.tabela-rolagem{overflow-x:auto;border:1px solid var(--linha);border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--linha);vertical-align:top}
+th{background:#eef5ff;color:var(--marinho);font-size:13px;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.check{display:flex;gap:12px;align-items:flex-start;font-weight:400;line-height:1.55;margin-bottom:14px}
+.check input{width:22px;height:22px;flex:0 0 auto;margin-top:2px;accent-color:var(--azul)}
+.oculto{position:absolute!important;left:-9999px!important;width:1px;height:1px;overflow:hidden}
+footer{display:block;text-align:center;color:var(--suave);font-size:13px;padding:10px}
+[hidden]{display:none!important}
+@media(max-width:640px){
+  main{padding:12px 10px 40px}
+  .painel{padding:16px;border-radius:16px}
+  .grade2{grid-template-columns:1fr}
+}

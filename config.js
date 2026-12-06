@@ -1,0 +1,8 @@
+// Configuração do site de inscrições.
+// Depois de implantar o Apps Script como App da Web, cole aqui o endereço que termina em /exec.
+window.CONFIG = {
+  API_URL: '',
+  LOJA: 'Ri Happy Tangará da Serra',
+  ENDERECO: 'Av. Brasil, 1067-S — Jardim Rio Preto • Tangará da Serra — MT',
+  WHATSAPP_LOJA: '+55 65 99955-5400'
+};

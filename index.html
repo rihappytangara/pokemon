@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1b4f91">
+<title>Inscrições — Torneios Pokémon | Ri Happy Tangará</title>
+<link rel="stylesheet" href="estilo.css">
+<style>
+.torneios{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+@media(max-width:640px){.torneios{grid-template-columns:1fr 1fr;gap:10px}.torneio{padding:7px}.torneio strong{font-size:14px}.torneio .etiqueta{white-space:normal;font-size:11px}}
+.torneio{display:flex;flex-direction:column;gap:8px;text-align:left;padding:10px;border:2px solid var(--linha);
+  border-radius:14px;background:#fff;color:var(--tinta);font-weight:400;cursor:pointer}
+.torneio:hover{background:#fff;border-color:var(--azul)}
+.torneio[aria-pressed=true]{border-color:var(--azul);background:#eef5ff;box-shadow:0 0 0 3px #2a75bb26}
+.torneio .cartaz{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:9px;background:#eef2f7}
+.torneio .sem-cartaz{display:grid;width:100%;place-items:center;aspect-ratio:4/5;border-radius:9px;padding:16px;text-align:center;
+  background:linear-gradient(150deg,#1b4f91,#2a75bb);color:#fff;font-size:20px;font-weight:800}
+.torneio strong{font-size:16px;color:var(--marinho)}
+.torneio small{color:var(--suave);font-size:13px}
+.detalhes{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:4px 0 12px}
+.detalhes div{background:#f5f8fd;border-radius:10px;padding:9px 11px}
+.detalhes dt{font-size:12px;color:var(--suave)}.detalhes dd{margin:0;font-weight:700}
+.premios{margin:6px 0 0;padding-left:20px}
+.abas{display:flex;gap:6px;margin:4px 0 14px;flex-wrap:wrap}
+.abas button{background:#edf4ff;color:var(--marinho);border:1px solid #cbdcf4}
+.abas button[aria-selected=true]{background:var(--marinho);color:#fff;border-color:var(--marinho)}
+.busca{display:flex;gap:8px}.busca input{flex:1}
+.resultados{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin-top:10px;
+  max-height:520px;overflow-y:auto;padding:2px}
+.carta-resultado{position:relative;display:flex;flex-direction:column;gap:4px;padding:5px;background:#fff;color:var(--tinta);
+  border:1px solid var(--linha);border-radius:10px;font-weight:400}
+.carta-resultado:hover{background:#fff;border-color:var(--azul)}
+.carta-resultado img{width:100%;aspect-ratio:63/88;object-fit:contain;border-radius:6px;background:#eef2f7}
+.carta-resultado .sem-imagem{display:grid;place-items:center;aspect-ratio:63/88;background:#eef2f7;border-radius:6px;font-size:12px;padding:4px}
+.carta-resultado .legenda{font-size:11px;line-height:1.25;color:var(--suave);text-align:center}
+.carta-resultado.carregando{opacity:.5}
+.pulo{position:absolute;top:8px;right:8px;background:var(--verde);color:#fff;border-radius:999px;padding:2px 8px;
+  font-size:13px;font-weight:800;animation:pulo .7s ease-out forwards}
+@keyframes pulo{from{transform:translateY(0);opacity:1}to{transform:translateY(-18px);opacity:0}}
+.placar{position:sticky;top:0;z-index:2;background:#fff;padding:10px 0 8px;border-bottom:1px solid var(--linha);margin:14px 0 6px}
+.placar-topo{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.placar strong{font-size:17px;color:var(--marinho)}
+.trilho{height:8px;background:#eef2f7;border-radius:99px;margin-top:8px;overflow:hidden}
+.trilho span{display:block;height:100%;width:0;background:var(--amarelo);transition:width .2s}
+.trilho span.completo{background:var(--verde)}.trilho span.passou{background:var(--vermelho)}
+.linha-deck{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid #eef2f7}
+.linha-deck img{width:40px;aspect-ratio:63/88;object-fit:cover;border-radius:4px;background:#eef2f7}
+.linha-deck .info{flex:1;min-width:0}.linha-deck strong{display:block;font-size:14px}
+.linha-deck small{color:var(--suave);font-size:12px}
+.linha-deck .qtd{min-width:24px;text-align:center;font-weight:800}
+button.mini{width:34px;height:34px;padding:0;font-size:18px;background:#edf4ff;color:var(--marinho);border:1px solid #cbdcf4}
+.problemas{margin:10px 0 0;padding:10px 12px 10px 30px;background:#fff1ee;border-radius:8px;color:#8a1c0a;font-size:14px}
+.resultado-inscricao{text-align:center;padding:30px 20px}
+.resultado-inscricao .protocolo{display:inline-block;font:800 24px ui-monospace,Consolas,monospace;letter-spacing:.08em;
+  background:#fff9df;border:2px dashed var(--amarelo);border-radius:10px;padding:8px 16px;margin:8px 0}
+#restoFormulario:disabled input,#restoFormulario:disabled textarea{background:#f1f5f9}
+details summary{cursor:pointer;font-weight:700;color:var(--marinho);margin:12px 0 8px}
+</style>
+</head>
+<body>
+<main>
+  <header class="topo">
+    <span class="selo">RI HAPPY TANGARÁ • POKÉMON TCG</span>
+    <h1>Inscrições de Torneios Pokémon</h1>
+    <p class="suave">Escolha o torneio, confira quem já está confirmado e faça sua inscrição.</p>
+  </header>
+
+  <div id="avisoConfig" class="erro" hidden>O site ainda não está ligado à planilha. Configure o endereço do Apps Script no arquivo <code>config.js</code>.</div>
+
+  <section class="painel" id="resultado" hidden>
+    <div class="resultado-inscricao">
+      <h2 style="justify-content:center" id="resultadoTitulo">Inscrição recebida!</h2>
+      <p>Guarde o seu protocolo:</p>
+      <div class="protocolo" id="resultadoProtocolo"></div>
+      <p id="resultadoMensagem"></p>
+      <p class="suave">A organização confirma as inscrições pelo WhatsApp informado. Quando aprovada, sua inscrição aparece na lista de confirmados.</p>
+      <div class="acoes" style="justify-content:center;margin-top:16px">
+        <button type="button" id="novaInscricao">Fazer outra inscrição</button>
+      </div>
+    </div>
+  </section>
+
+  <form id="formulario" novalidate>
+    <section class="painel">
+      <h2><span class="etapa">1</span> Escolha o torneio</h2>
+      <div id="torneios" class="torneios" role="group" aria-label="Torneios com inscrições abertas">
+        <p class="suave">Carregando torneios…</p>
+      </div>
+    </section>
+
+    <section class="painel" id="painelTorneio" hidden>
+      <h2 id="tituloTorneio"></h2>
+      <dl class="detalhes" id="detalhesTorneio"></dl>
+      <div id="premiacaoTorneio"></div>
+      <p id="obsTorneio" class="suave"></p>
+      <div id="avisoVagas" class="aviso" hidden></div>
+
+      <h3 style="margin-top:20px">Inscrições confirmadas <span id="qtdConfirmados" class="etiqueta neutra"></span></h3>
+      <p class="ajuda" style="margin-top:0">Aparecem aqui só as inscrições já aprovadas pela organização.</p>
+      <div class="tabela-rolagem">
+        <table>
+          <thead><tr><th>Player ID</th><th>Nome</th><th>Sobrenome</th><th>Ano de nasc.</th></tr></thead>
+          <tbody id="confirmados"></tbody>
+        </table>
+      </div>
+      <div class="acoes" style="margin-top:10px"><button type="button" class="secundario" id="atualizarLista">Atualizar lista</button><span id="atualizadoEm" class="ajuda"></span></div>
+    </section>
+
+    <p class="aviso" id="avisoEscolha" style="margin:0 0 16px">Escolha um torneio acima para liberar o formulário de inscrição.</p>
+    <fieldset id="restoFormulario" disabled style="border:0;padding:0;margin:0;min-width:0">
+    <section class="painel">
+      <h2><span class="etapa">2</span> Dados do jogador</h2>
+      <div class="grade2">
+        <div class="campo">
+          <label for="nome">Nome *</label>
+          <input id="nome" type="text" autocomplete="given-name" maxlength="60" required>
+        </div>
+        <div class="campo">
+          <label for="sobrenome">Sobrenome *</label>
+          <input id="sobrenome" type="text" autocomplete="family-name" maxlength="80" required>
+        </div>
+        <div class="campo">
+          <label for="ano">Ano de nascimento *</label>
+          <input id="ano" type="text" inputmode="numeric" autocomplete="bday-year" maxlength="4" placeholder="Ex.: 2012" required>
+        </div>
+        <div class="campo">
+          <label for="playerId">Player ID *</label>
+          <input id="playerId" type="text" inputmode="numeric" autocomplete="off" maxlength="15" placeholder="Somente números" required>
+          <p class="ajuda">Não tem Player ID? <a href="https://www.pokemon.com/br/play-pokemon" target="_blank" rel="noopener">Saiba como criar</a>.</p>
+        </div>
+        <div class="campo">
+          <label for="whatsapp">WhatsApp *</label>
+          <input id="whatsapp" type="tel" inputmode="tel" autocomplete="tel" maxlength="22" placeholder="+55 65 99955-5400" required>
+          <p class="ajuda">Com DDD. Usamos para confirmar sua inscrição.</p>
+        </div>
+      </div>
+      <!-- Campo isca contra robôs: fica invisível para pessoas. -->
+      <div class="oculto" aria-hidden="true"><label for="site">Site</label><input id="site" type="text" tabindex="-1" autocomplete="off"></div>
+    </section>
+
+    <section class="painel" id="painelDeck" hidden>
+      <h2><span class="etapa">3</span> Seu deck</h2>
+      <p class="suave">Este torneio exige a lista do deck (60 cartas). Monte aqui ou cole uma lista exportada do Pokémon TCG Live ou do Limitless.</p>
+      <div class="abas" role="tablist">
+        <button type="button" role="tab" id="abaMontar" aria-selected="true">Montar deck</button>
+        <button type="button" role="tab" id="abaColar" aria-selected="false">Colar lista pronta</button>
+      </div>
+
+      <div id="modoMontar">
+        <label for="campoBusca">Buscar carta</label>
+        <div class="busca">
+          <input id="campoBusca" type="search" placeholder="Ex.: Pikachu, Ultra Ball, Professor" autocomplete="off">
+          <button type="button" id="botaoBuscar">Buscar</button>
+        </div>
+        <p class="ajuda" id="statusBusca">Busque pelo nome em português ou em inglês. Dados de cartas: TCGdex.</p>
+        <div class="resultados" id="resultados"></div>
+
+        <div class="placar">
+          <div class="placar-topo">
+            <strong id="contador">0 / 60 cartas</strong>
+            <span class="acoes">
+              <button type="button" class="secundario" id="botaoCopiar">Copiar lista</button>
+              <button type="button" class="perigo" id="botaoLimpar">Limpar deck</button>
+            </span>
+          </div>
+          <div class="trilho"><span id="barra"></span></div>
+        </div>
+        <div id="listaDeck"></div>
+        <ul class="problemas" id="problemas" hidden></ul>
+        <p class="ok" id="okDeck" hidden style="margin-top:10px">Deck completo: 60 cartas dentro das regras.</p>
+        <details>
+          <summary>Ver a lista em texto</summary>
+          <textarea id="textoDeck" class="mono" readonly></textarea>
+        </details>
+      </div>
+
+      <div id="modoColar" hidden>
+        <label for="listaColada">Lista do deck</label>
+        <textarea id="listaColada" class="mono" placeholder="Pokémon: 12&#10;4 Pikachu ex SSP 57&#10;…&#10;&#10;Trainer: 36&#10;…&#10;&#10;Energy: 12&#10;…"></textarea>
+        <p class="ajuda">Aceita a exportação do Pokémon TCG Live (português ou inglês) e do Limitless. A soma precisa dar 60 cartas.</p>
+        <div id="validacaoColada" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="painel">
+      <h2><span class="etapa" id="etapaTermos">3</span> Termos</h2>
+      <label class="check"><input id="aceiteRegras" type="checkbox" required>
+        <span>Declaro que estou ciente de que o Torneio de Pokémon Estampas Ilustradas seguirá as regras oficiais de jogo disponíveis em <a href="https://tcg.pokemon.com/pt-br/learn/" target="_blank" rel="noopener">tcg.pokemon.com/pt-br/learn</a>, e confirmo que o participante inscrito já sabe jogar de acordo com essas regras.</span></label>
+      <label class="check"><input id="autorizaDivulgacao" type="checkbox" required>
+        <span>Autorizo a divulgação, nesta página, do Player ID, nome, sobrenome e ano de nascimento do participante na lista de inscrições confirmadas. Se o participante for menor de 18 anos, declaro que sou seu responsável legal e autorizo essa divulgação.</span></label>
+      <div class="aviso">A inscrição fica <strong>em análise</strong> até a confirmação da organização. Se as vagas já estiverem preenchidas, ela entra na <strong>lista de espera</strong>.</div>
+    </section>
+
+    <section class="painel">
+      <div id="erroEnvio" class="erro" hidden role="alert"></div>
+      <button type="submit" class="grande" id="botaoEnviar" style="margin-top:10px">Enviar inscrição</button>
+    </section>
+    </fieldset>
+  </form>
+
+  <footer id="rodape"></footer>
+</main>
+
+<script src="config.js"></script>
+<script src="deck.js"></script>
+<script>
+(function () {
+  const CONFIG = window.CONFIG || {};
+  const API = CONFIG.API_URL || '';
+  const $ = function (id) { return document.getElementById(id); };
+  let torneios = [];
+  let selecionado = null;
+  let modoDeck = 'montar';
+
+  $('rodape').innerHTML = '';
+  const rodapeNome = document.createElement('strong'); rodapeNome.textContent = CONFIG.LOJA || 'Ri Happy Tangará';
+  $('rodape').append(rodapeNome, document.createElement('br'), document.createTextNode(CONFIG.ENDERECO || ''));
+
+  /* ---------- Comunicação com a planilha ---------- */
+  async function apiGet(acao) {
+    const url = API + (API.indexOf('?') >= 0 ? '&' : '?') + 'acao=' + encodeURIComponent(acao) + '&_=' + Date.now();
+    const r = await fetch(url, { cache: 'no-store' });
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.erro || 'Erro ao consultar a planilha.');
+    return j;
+  }
+  async function apiPost(dados) {
+    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(dados) });
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.erro || 'Erro ao enviar.');
+    return j;
+  }
+  function urlCartaz(id, largura) {
+    return 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(id) + '=w' + (largura || 800);
+  }
+  function dataBr(iso) {
+    const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!m) return iso || '';
+    const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    const dias = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+    return dias[d.getDay()] + ', ' + m[3] + '/' + m[2] + '/' + m[1];
+  }
+  function situacaoVagas(t) {
+    if (!t.vagas) return { texto: 'Vagas abertas', cheio: false };
+    const restam = Math.max(0, t.vagas - t.ocupadas);
+    if (!restam) return { texto: 'Vagas esgotadas · lista de espera', cheio: true };
+    return { texto: restam + (restam === 1 ? ' vaga restante' : ' vagas restantes') + ' de ' + t.vagas, cheio: false };
+  }
+
+  /* ---------- Torneios ---------- */
+  async function carregar(manterSelecao) {
+    if (!API) { $('avisoConfig').hidden = false; $('torneios').innerHTML = '<p class="suave">Sem conexão com a planilha.</p>'; return; }
+    try {
+      const dados = await apiGet('publico');
+      torneios = dados.torneios || [];
+      desenharTorneios();
+      const id = manterSelecao && selecionado ? selecionado.id : (torneios.length === 1 ? torneios[0].id : '');
+      if (id && torneios.some(function (t) { return t.id === id; })) selecionar(id, true);
+      $('atualizadoEm').textContent = 'Atualizado às ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    } catch (e) {
+      $('torneios').innerHTML = '';
+      const p = document.createElement('p'); p.className = 'erro';
+      p.textContent = 'Não foi possível carregar os torneios agora. Atualize a página em instantes.';
+      $('torneios').appendChild(p);
+      console.error(e);
+    }
+  }
+
+  function desenharTorneios() {
+    const box = $('torneios');
+    box.replaceChildren();
+    if (!torneios.length) {
+      const p = document.createElement('p'); p.className = 'suave';
+      p.textContent = 'Nenhum torneio com inscrições abertas no momento. Acompanhe as novidades da loja!';
+      box.appendChild(p);
+      $('painelTorneio').hidden = true;
+      $('restoFormulario').disabled = true;
+      $('avisoEscolha').hidden = true;
+      return;
+    }
+    torneios.forEach(function (t) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'torneio'; b.dataset.id = t.id;
+      b.setAttribute('aria-pressed', 'false');
+      if (t.cartazId) {
+        const img = document.createElement('img');
+        img.className = 'cartaz'; img.alt = 'Cartaz: ' + t.nome; img.loading = 'lazy';
+        img.src = urlCartaz(t.cartazId, 600);
+        img.addEventListener('error', function () {
+          if (!img.dataset.tentou) { img.dataset.tentou = '1'; img.src = 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(t.cartazId) + '&sz=w600'; }
+        });
+        b.appendChild(img);
+      } else {
+        const s = document.createElement('span'); s.className = 'sem-cartaz'; s.textContent = t.nome; b.appendChild(s);
+      }
+      const nome = document.createElement('strong'); nome.textContent = t.nome;
+      const quando = document.createElement('small'); quando.textContent = [dataBr(t.data), t.horario].filter(Boolean).join(' • ');
+      const v = situacaoVagas(t);
+      const et = document.createElement('span'); et.className = 'etiqueta' + (v.cheio ? ' cheio' : ''); et.textContent = v.texto;
+      b.append(nome, quando, et);
+      b.addEventListener('click', function () { selecionar(t.id); });
+      box.appendChild(b);
+    });
+  }
+
+  function selecionar(id, semRolar) {
+    selecionado = torneios.find(function (t) { return t.id === id; }) || null;
+    document.querySelectorAll('.torneio').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.id === id)); });
+    $('painelTorneio').hidden = !selecionado;
+    $('restoFormulario').disabled = !selecionado;
+    $('avisoEscolha').hidden = !!selecionado;
+    if (!selecionado) return;
+    const t = selecionado;
+    $('tituloTorneio').textContent = t.nome;
+
+    const det = $('detalhesTorneio'); det.replaceChildren();
+    [['Data', dataBr(t.data)], ['Horário', t.horario], ['Inscrição', t.valor], ['Formato', t.formato],
+     ['Vagas', t.vagas ? String(t.vagas) : 'Sem limite'], ['Decklist', t.decklistObrigatoria ? 'Obrigatória' : 'Não precisa']]
+      .forEach(function (par) {
+        if (!par[1]) return;
+        const d = document.createElement('div');
+        const dt = document.createElement('dt'); dt.textContent = par[0];
+        const dd = document.createElement('dd'); dd.textContent = par[1];
+        d.append(dt, dd); det.appendChild(d);
+      });
+
+    const pr = $('premiacaoTorneio'); pr.replaceChildren();
+    const linhas = String(t.premiacao || '').split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
+    if (linhas.length) {
+      const h = document.createElement('strong'); h.textContent = 'Premiação';
+      const ul = document.createElement('ul'); ul.className = 'premios';
+      linhas.forEach(function (l) { const li = document.createElement('li'); li.textContent = l; ul.appendChild(li); });
+      pr.append(h, ul);
+    }
+    $('obsTorneio').textContent = t.observacao || '';
+
+    const v = situacaoVagas(t);
+    $('avisoVagas').hidden = !v.cheio;
+    $('avisoVagas').textContent = v.cheio ? 'As vagas deste torneio já foram preenchidas. Você ainda pode se inscrever: sua inscrição entra na lista de espera.' : '';
+
+    const tb = $('confirmados'); tb.replaceChildren();
+    $('qtdConfirmados').textContent = t.confirmados.length;
+    if (!t.confirmados.length) {
+      const tr = document.createElement('tr'); const td = document.createElement('td');
+      td.colSpan = 4; td.className = 'suave'; td.textContent = 'Ainda não há inscrições confirmadas.';
+      tr.appendChild(td); tb.appendChild(tr);
+    }
+    t.confirmados.forEach(function (c) {
+      const tr = document.createElement('tr');
+      [c.playerId, c.nome, c.sobrenome, c.ano].forEach(function (v) { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); });
+      tb.appendChild(tr);
+    });
+
+    $('painelDeck').hidden = !t.decklistObrigatoria;
+    $('etapaTermos').textContent = t.decklistObrigatoria ? '4' : '3';
+    if (!semRolar) $('painelTorneio').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  $('atualizarLista').addEventListener('click', function () { carregar(true); });
+
+  /* ---------- Campos ---------- */
+  $('ano').addEventListener('input', function () { this.value = this.value.replace(/\D/g, '').slice(0, 4); });
+  $('playerId').addEventListener('input', function () { this.value = this.value.replace(/\D/g, '').slice(0, 15); });
+  $('whatsapp').addEventListener('input', function () { this.value = this.value.replace(/[^\d+()\-\s]/g, '').slice(0, 22); });
+
+  /* ---------- Deck ---------- */
+  window.Deck.iniciar({
+    campoBusca: $('campoBusca'), botaoBuscar: $('botaoBuscar'), statusBusca: $('statusBusca'), resultados: $('resultados'),
+    contador: $('contador'), barra: $('barra'), lista: $('listaDeck'), problemas: $('problemas'), okDeck: $('okDeck'),
+    texto: $('textoDeck'), botaoLimpar: $('botaoLimpar'), botaoCopiar: $('botaoCopiar')
+  });
+  function trocarModo(modo) {
+    modoDeck = modo;
+    $('abaMontar').setAttribute('aria-selected', String(modo === 'montar'));
+    $('abaColar').setAttribute('aria-selected', String(modo === 'colar'));
+    $('modoMontar').hidden = modo !== 'montar';
+    $('modoColar').hidden = modo !== 'colar';
+  }
+  $('abaMontar').addEventListener('click', function () { trocarModo('montar'); });
+  $('abaColar').addEventListener('click', function () { trocarModo('colar'); });
+  $('listaColada').addEventListener('input', function () { $('validacaoColada').replaceChildren(); });
+
+  /** Valida uma lista colada (TCG Live em pt/en ou Limitless). */
+  function validarListaColada(texto) {
+    const linhas = texto.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+    const cabecalho = /^(Pok[eé]mon|Trainer|Treinador(?:es)?|Energy|Energia)\s*:\s*(\d+)$/i;
+    const totalLinha = /^(?:Total\s+de\s+cartas|Total\s+cards)\s*:\s*(\d+)$/i;
+    const carta = /^(\d{1,2})\s+(.+?)\s+([A-Z0-9]{2,6}(?:-[A-Z0-9]{1,6})?)\s+([A-Z0-9]+(?:\/[A-Z0-9]+)?)$/i;
+    const erros = []; let total = 0; let secoes = 0; let temCarta = false; const porNome = {};
+    linhas.forEach(function (l) {
+      if (totalLinha.test(l)) return;
+      if (cabecalho.test(l)) { secoes++; return; }
+      const m = l.match(carta);
+      if (!m) { erros.push('Linha fora do padrão: "' + l + '"'); return; }
+      if (!secoes) erros.push('A carta "' + l + '" está antes de uma seção (Pokémon, Treinador ou Energia).');
+      const q = Number(m[1]); total += q; temCarta = true;
+      if (!/^basic\s.*energy$|^energia\s.*b[aá]sica/i.test(m[2])) {
+        const k = m[2].toLowerCase(); porNome[k] = (porNome[k] || 0) + q;
+      }
+    });
+    if (!temCarta) erros.push('Nenhuma carta encontrada na lista.');
+    if (total !== 60) erros.push('A lista soma ' + total + ' cartas. São necessárias exatamente 60.');
+    Object.keys(porNome).forEach(function (k) { if (porNome[k] > 4) erros.push('"' + k + '" tem ' + porNome[k] + ' cópias (máximo 4).'); });
+    return { valido: erros.length === 0, erros: erros.slice(0, 8), total: total };
+  }
+
+  function mostrarErros(box, titulo, erros) {
+    box.replaceChildren();
+    const div = document.createElement('div'); div.className = 'erro';
+    const s = document.createElement('strong'); s.textContent = titulo; div.appendChild(s);
+    const ul = document.createElement('ul'); ul.style.margin = '6px 0 0'; ul.style.paddingLeft = '20px';
+    erros.forEach(function (e) { const li = document.createElement('li'); li.textContent = e; ul.appendChild(li); });
+    div.appendChild(ul); box.appendChild(div);
+  }
+
+  /* ---------- Envio ---------- */
+  function erroEnvio(msg, campo) {
+    $('erroEnvio').textContent = msg; $('erroEnvio').hidden = false;
+    document.querySelectorAll('[aria-invalid]').forEach(function (e) { e.removeAttribute('aria-invalid'); });
+    if (campo) { campo.setAttribute('aria-invalid', 'true'); campo.focus(); campo.scrollIntoView({ block: 'center' }); }
+    else $('erroEnvio').scrollIntoView({ block: 'center' });
+  }
+
+  $('formulario').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    $('erroEnvio').hidden = true;
+    if (!selecionado) return erroEnvio('Escolha um torneio.');
+    const nome = $('nome').value.trim(), sobrenome = $('sobrenome').value.trim();
+    const ano = $('ano').value.trim(), playerId = $('playerId').value.trim(), whatsapp = $('whatsapp').value.trim();
+    const anoAtual = new Date().getFullYear();
+    if (!nome) return erroEnvio('Informe o nome.', $('nome'));
+    if (!sobrenome) return erroEnvio('Informe o sobrenome.', $('sobrenome'));
+    if (!/^\d{4}$/.test(ano) || +ano < 1900 || +ano > anoAtual) return erroEnvio('Informe o ano de nascimento com 4 dígitos.', $('ano'));
+    if (playerId.length < 4) return erroEnvio('Informe o seu Player ID (somente números).', $('playerId'));
+    const digitos = whatsapp.replace(/\D/g, '');
+    if (digitos.length < 10 || digitos.length > 15) return erroEnvio('Informe o WhatsApp com DDD.', $('whatsapp'));
+
+    let decklist = '';
+    if (selecionado.decklistObrigatoria) {
+      if (modoDeck === 'montar') {
+        const v = window.Deck.validar();
+        if (!v.valido) return erroEnvio('O deck ainda não está pronto: ' + v.erros.join(' '), $('campoBusca'));
+        decklist = window.Deck.texto();
+      } else {
+        decklist = $('listaColada').value.trim();
+        const v = validarListaColada(decklist);
+        if (!v.valido) { mostrarErros($('validacaoColada'), 'A lista precisa de ajustes:', v.erros); return erroEnvio('Corrija a lista do deck.', $('listaColada')); }
+      }
+    }
+    if (!$('aceiteRegras').checked) return erroEnvio('Marque a declaração sobre as regras do torneio.', $('aceiteRegras'));
+    if (!$('autorizaDivulgacao').checked) return erroEnvio('Marque a autorização de divulgação.', $('autorizaDivulgacao'));
+
+    const botao = $('botaoEnviar');
+    botao.disabled = true; botao.textContent = 'Enviando…';
+    try {
+      const r = await apiPost({
+        acao: 'inscrever', torneioId: selecionado.id, nome: nome, sobrenome: sobrenome, ano: ano,
+        playerId: playerId, whatsapp: whatsapp, decklist: decklist,
+        aceiteRegras: true, autorizaDivulgacao: true, site: $('site').value
+      });
+      $('resultadoProtocolo').textContent = r.protocolo;
+      if (r.status === 'Lista de espera') {
+        $('resultadoTitulo').textContent = 'Você está na lista de espera';
+        $('resultadoMensagem').textContent = 'As vagas de ' + r.torneio + ' já estavam preenchidas. Se uma vaga abrir, a organização chama pela ordem da lista.';
+      } else {
+        $('resultadoTitulo').textContent = 'Inscrição recebida!';
+        $('resultadoMensagem').textContent = 'Sua inscrição em ' + r.torneio + ' está em análise.';
+      }
+      $('formulario').hidden = true;
+      $('resultado').hidden = false;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (err) {
+      erroEnvio(err.message && !/fetch|network/i.test(err.message) ? err.message : 'Não foi possível enviar agora. Verifique sua conexão e tente de novo.');
+    } finally {
+      botao.disabled = false; botao.textContent = 'Enviar inscrição';
+    }
+  });
+
+  $('novaInscricao').addEventListener('click', function () {
+    ['nome', 'sobrenome', 'ano', 'playerId', 'whatsapp', 'listaColada'].forEach(function (id) { $(id).value = ''; });
+    $('aceiteRegras').checked = false; $('autorizaDivulgacao').checked = false;
+    $('resultado').hidden = true; $('formulario').hidden = false;
+    carregar(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  carregar(false);
+})();
+</script>
+</body>
+</html>
