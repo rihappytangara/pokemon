@@ -8,20 +8,26 @@
 <link rel="stylesheet" href="estilo.css">
 <style>
 .lista-torneios{display:grid;gap:10px}
-.item-torneio{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;padding:10px;border:1px solid var(--linha);border-radius:12px}
-.item-torneio img,.item-torneio .mini-cartaz{width:64px;aspect-ratio:4/5;object-fit:cover;border-radius:6px;background:#eef2f7}
-.item-torneio strong{color:var(--marinho)}
+.item-torneio{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;padding:10px;border:1px solid var(--linha);border-radius:6px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.item-torneio img,.item-torneio .mini-cartaz{width:64px;aspect-ratio:4/5;object-fit:cover;border-radius:4px;background:var(--cinza)}
+.item-torneio strong{color:var(--marinho);font-weight:500}
 .item-torneio .numeros{font-size:13px;color:var(--suave)}
 .previa{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
-.previa img{width:160px;aspect-ratio:4/5;object-fit:cover;border-radius:10px;border:1px solid var(--linha);background:#eef2f7}
-.barra-topo{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.previa img{width:160px;aspect-ratio:4/5;object-fit:cover;border-radius:5px;border:1px solid var(--linha);background:var(--cinza)}
+.barra-topo{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap;margin-bottom:14px}
 td select{padding:6px 8px;min-width:140px}
-td pre{white-space:pre-wrap;font-size:12px;margin:0;max-height:160px;overflow:auto;background:#f5f8fd;padding:8px;border-radius:6px}
+td pre{white-space:pre-wrap;font-size:12px;margin:0;max-height:160px;overflow:auto;background:var(--cinza);padding:8px;border-radius:5px}
 .filtros{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
 .filtros select{width:auto}
 </style>
 </head>
 <body>
+<header class="barra">
+  <div class="barra-conteudo">
+    <a href="index.html" aria-label="Ri Happy Tangará — início"><img class="logo-loja" src="imagens/logo-rihappy.png" alt="Ri Happy Tangará"></a>
+    <img class="logo-play" src="imagens/play-pokemon.png" alt="Play! Pokémon">
+  </div>
+</header>
 <main>
   <header class="topo">
     <span class="selo">PAINEL DA ORGANIZAÇÃO</span>
@@ -32,7 +38,7 @@ td pre{white-space:pre-wrap;font-size:12px;margin:0;max-height:160px;overflow:au
 
   <!-- Login -->
   <section class="painel" id="telaLogin" style="max-width:420px">
-    <h2>Entrar</h2>
+    <h2 class="aba"><span>Entrar</span></h2>
     <form id="formLogin">
       <div class="campo"><label for="senha">Senha do painel</label><input id="senha" type="password" autocomplete="current-password" required></div>
       <div id="erroLogin" class="erro" hidden></div>
@@ -43,7 +49,7 @@ td pre{white-space:pre-wrap;font-size:12px;margin:0;max-height:160px;overflow:au
   <div id="telaPainel" hidden>
     <section class="painel">
       <div class="barra-topo">
-        <h2 style="margin:0">Torneios</h2>
+        <h2 class="aba" style="margin:0;flex:1"><span>Torneios</span></h2>
         <div class="acoes">
           <a class="botao secundario" id="linkPlanilha" target="_blank" rel="noopener">Abrir planilha</a>
           <a class="botao secundario" href="index.html" target="_blank" rel="noopener">Ver site</a>
@@ -57,7 +63,7 @@ td pre{white-space:pre-wrap;font-size:12px;margin:0;max-height:160px;overflow:au
 
     <!-- Edição -->
     <section class="painel" id="painelEdicao" hidden>
-      <h2 id="tituloEdicao">Novo torneio</h2>
+      <h2 class="aba"><span id="tituloEdicao">Novo torneio</span></h2>
       <form id="formTorneio">
         <div class="campo"><label for="tNome">Nome do torneio *</label><input id="tNome" type="text" maxlength="100" required placeholder="Ex.: Desafio da Liga — Janeiro"></div>
         <div class="grade2">
@@ -100,7 +106,7 @@ td pre{white-space:pre-wrap;font-size:12px;margin:0;max-height:160px;overflow:au
 
     <!-- Inscrições -->
     <section class="painel" id="painelInscricoes" hidden>
-      <div class="barra-topo"><h2 style="margin:0" id="tituloInscricoes">Inscrições</h2>
+      <div class="barra-topo"><h2 class="aba" style="margin:0;flex:1"><span id="tituloInscricoes">Inscrições</span></h2>
         <button type="button" class="secundario" id="fecharInscricoes">Fechar</button></div>
       <p class="ajuda">Mude o status aqui ou direto na planilha. Só as <strong>Aprovadas</strong> aparecem na lista pública. Pendentes e Aprovadas ocupam vaga.</p>
       <div class="filtros"><label for="filtroStatus" style="margin:0">Mostrar:</label>
@@ -131,8 +137,13 @@ td pre{white-space:pre-wrap;font-size:12px;margin:0;max-height:160px;overflow:au
 
   async function api(acao, extra) {
     const corpo = Object.assign({ acao: acao, senha: senha }, extra || {});
-    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(corpo) });
-    const j = await r.json();
+    let j;
+    try {
+      const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(corpo) });
+      j = await r.json();
+    } catch (e) {
+      throw new Error('Não foi possível falar com a planilha. Confira se o Apps Script está implantado com acesso "Qualquer pessoa" e se a URL em config.js está certa.');
+    }
     if (!j.ok) {
       if (/senha|tentativas/i.test(j.erro || '')) sair(j.erro);
       throw new Error(j.erro || 'Erro.');

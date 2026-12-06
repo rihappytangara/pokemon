@@ -9,27 +9,27 @@
 <style>
 .torneios{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
 @media(max-width:640px){.torneios{grid-template-columns:1fr 1fr;gap:10px}.torneio{padding:7px}.torneio strong{font-size:14px}.torneio .etiqueta{white-space:normal;font-size:11px}}
-.torneio{display:flex;flex-direction:column;gap:8px;text-align:left;padding:10px;border:2px solid var(--linha);
-  border-radius:14px;background:#fff;color:var(--tinta);font-weight:400;cursor:pointer}
-.torneio:hover{background:#fff;border-color:var(--azul)}
-.torneio[aria-pressed=true]{border-color:var(--azul);background:#eef5ff;box-shadow:0 0 0 3px #2a75bb26}
-.torneio .cartaz{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:9px;background:#eef2f7}
-.torneio .sem-cartaz{display:grid;width:100%;place-items:center;aspect-ratio:4/5;border-radius:9px;padding:16px;text-align:center;
-  background:linear-gradient(150deg,#1b4f91,#2a75bb);color:#fff;font-size:20px;font-weight:800}
-.torneio strong{font-size:16px;color:var(--marinho)}
+.torneio{display:flex;flex-direction:column;gap:8px;text-align:left;padding:8px 8px 12px;border:1px solid var(--linha);
+  border-radius:6px;background:#fff;color:var(--tinta);font-weight:400;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.torneio:hover{background:#fff;border-color:var(--azul);box-shadow:0 3px 10px rgba(0,0,0,.12)}
+.torneio[aria-pressed=true]{border-color:var(--azul);background:#eaf6fb;box-shadow:0 0 0 3px var(--azul)}
+.torneio .cartaz{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:4px;background:var(--cinza)}
+.torneio .sem-cartaz{display:grid;width:100%;place-items:center;aspect-ratio:4/5;border-radius:4px;padding:16px;text-align:center;
+  background:#313131 repeating-linear-gradient(-45deg,#3a3a3a 0 18px,#313131 18px 40px);color:#fff;font-size:20px;font-weight:700}
+.torneio strong{font-size:16px;font-weight:500;color:var(--marinho)}
 .torneio small{color:var(--suave);font-size:13px}
 .detalhes{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:4px 0 12px}
-.detalhes div{background:#f5f8fd;border-radius:10px;padding:9px 11px}
+.detalhes div{background:var(--cinza);border-radius:5px;padding:9px 11px}
 .detalhes dt{font-size:12px;color:var(--suave)}.detalhes dd{margin:0;font-weight:700}
 .premios{margin:6px 0 0;padding-left:20px}
 .abas{display:flex;gap:6px;margin:4px 0 14px;flex-wrap:wrap}
-.abas button{background:#edf4ff;color:var(--marinho);border:1px solid #cbdcf4}
-.abas button[aria-selected=true]{background:var(--marinho);color:#fff;border-color:var(--marinho)}
+.abas button{background:var(--cinza);color:var(--tinta);border:1px solid var(--linha)}
+.abas button[aria-selected=true]{background:var(--azul);color:#fff;border-color:var(--azul)}
 .busca{display:flex;gap:8px}.busca input{flex:1}
 .resultados{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin-top:10px;
   max-height:520px;overflow-y:auto;padding:2px}
 .carta-resultado{position:relative;display:flex;flex-direction:column;gap:4px;padding:5px;background:#fff;color:var(--tinta);
-  border:1px solid var(--linha);border-radius:10px;font-weight:400}
+  border:1px solid var(--linha);border-radius:6px;font-weight:400}
 .carta-resultado:hover{background:#fff;border-color:var(--azul)}
 .carta-resultado img{width:100%;aspect-ratio:63/88;object-fit:contain;border-radius:6px;background:#eef2f7}
 .carta-resultado .sem-imagem{display:grid;place-items:center;aspect-ratio:63/88;background:#eef2f7;border-radius:6px;font-size:12px;padding:4px}
@@ -38,7 +38,7 @@
 .pulo{position:absolute;top:8px;right:8px;background:var(--verde);color:#fff;border-radius:999px;padding:2px 8px;
   font-size:13px;font-weight:800;animation:pulo .7s ease-out forwards}
 @keyframes pulo{from{transform:translateY(0);opacity:1}to{transform:translateY(-18px);opacity:0}}
-.placar{position:sticky;top:0;z-index:2;background:#fff;padding:10px 0 8px;border-bottom:1px solid var(--linha);margin:14px 0 6px}
+.placar{position:sticky;top:68px;z-index:2;background:#fff;padding:10px 0 8px;border-bottom:1px solid var(--linha);margin:14px 0 6px}
 .placar-topo{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .placar strong{font-size:17px;color:var(--marinho)}
 .trilho{height:8px;background:#eef2f7;border-radius:99px;margin-top:8px;overflow:hidden}
@@ -49,20 +49,28 @@
 .linha-deck .info{flex:1;min-width:0}.linha-deck strong{display:block;font-size:14px}
 .linha-deck small{color:var(--suave);font-size:12px}
 .linha-deck .qtd{min-width:24px;text-align:center;font-weight:800}
-button.mini{width:34px;height:34px;padding:0;font-size:18px;background:#edf4ff;color:var(--marinho);border:1px solid #cbdcf4}
+button.mini{width:34px;height:34px;padding:0;font-size:18px;background:var(--cinza);color:var(--tinta);border:1px solid var(--linha)}
+button.mini:hover{background:#e6e6e6}
 .problemas{margin:10px 0 0;padding:10px 12px 10px 30px;background:#fff1ee;border-radius:8px;color:#8a1c0a;font-size:14px}
 .resultado-inscricao{text-align:center;padding:30px 20px}
 .resultado-inscricao .protocolo{display:inline-block;font:800 24px ui-monospace,Consolas,monospace;letter-spacing:.08em;
-  background:#fff9df;border:2px dashed var(--amarelo);border-radius:10px;padding:8px 16px;margin:8px 0}
+  background:#eaf6fb;border:2px dashed var(--azul);border-radius:6px;padding:8px 16px;margin:8px 0}
 #restoFormulario:disabled input,#restoFormulario:disabled textarea{background:#f1f5f9}
 details summary{cursor:pointer;font-weight:700;color:var(--marinho);margin:12px 0 8px}
+@media(max-width:640px){.placar{top:58px}}
 </style>
 </head>
 <body>
+<header class="barra">
+  <div class="barra-conteudo">
+    <a href="index.html" aria-label="Ri Happy Tangará — início"><img class="logo-loja" src="imagens/logo-rihappy.png" alt="Ri Happy Tangará"></a>
+    <img class="logo-play" src="imagens/play-pokemon.png" alt="Play! Pokémon">
+  </div>
+</header>
 <main>
   <header class="topo">
-    <span class="selo">RI HAPPY TANGARÁ • POKÉMON TCG</span>
-    <h1>Inscrições de Torneios Pokémon</h1>
+    <span class="selo">POKÉMON ESTAMPAS ILUSTRADAS</span>
+    <h1>Inscrições de Torneios</h1>
     <p class="suave">Escolha o torneio, confira quem já está confirmado e faça sua inscrição.</p>
   </header>
 
@@ -83,14 +91,14 @@ details summary{cursor:pointer;font-weight:700;color:var(--marinho);margin:12px 
 
   <form id="formulario" novalidate>
     <section class="painel">
-      <h2><span class="etapa">1</span> Escolha o torneio</h2>
+      <h2 class="aba"><span><b class="etapa">1</b> Escolha o torneio</span></h2>
       <div id="torneios" class="torneios" role="group" aria-label="Torneios com inscrições abertas">
         <p class="suave">Carregando torneios…</p>
       </div>
     </section>
 
     <section class="painel" id="painelTorneio" hidden>
-      <h2 id="tituloTorneio"></h2>
+      <h2 class="aba"><span id="tituloTorneio"></span></h2>
       <dl class="detalhes" id="detalhesTorneio"></dl>
       <div id="premiacaoTorneio"></div>
       <p id="obsTorneio" class="suave"></p>
@@ -110,7 +118,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--marinho);margin:12px 
     <p class="aviso" id="avisoEscolha" style="margin:0 0 16px">Escolha um torneio acima para liberar o formulário de inscrição.</p>
     <fieldset id="restoFormulario" disabled style="border:0;padding:0;margin:0;min-width:0">
     <section class="painel">
-      <h2><span class="etapa">2</span> Dados do jogador</h2>
+      <h2 class="aba"><span><b class="etapa">2</b> Dados do jogador</span></h2>
       <div class="grade2">
         <div class="campo">
           <label for="nome">Nome *</label>
@@ -140,7 +148,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--marinho);margin:12px 
     </section>
 
     <section class="painel" id="painelDeck" hidden>
-      <h2><span class="etapa">3</span> Seu deck</h2>
+      <h2 class="aba"><span><b class="etapa">3</b> Seu deck</span></h2>
       <p class="suave">Este torneio exige a lista do deck (60 cartas). Monte aqui ou cole uma lista exportada do Pokémon TCG Live ou do Limitless.</p>
       <div class="abas" role="tablist">
         <button type="button" role="tab" id="abaMontar" aria-selected="true">Montar deck</button>
@@ -184,7 +192,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--marinho);margin:12px 
     </section>
 
     <section class="painel">
-      <h2><span class="etapa" id="etapaTermos">3</span> Termos</h2>
+      <h2 class="aba"><span><b class="etapa" id="etapaTermos">3</b> Termos</span></h2>
       <label class="check"><input id="aceiteRegras" type="checkbox" required>
         <span>Declaro que estou ciente de que o Torneio de Pokémon Estampas Ilustradas seguirá as regras oficiais de jogo disponíveis em <a href="https://tcg.pokemon.com/pt-br/learn/" target="_blank" rel="noopener">tcg.pokemon.com/pt-br/learn</a>, e confirmo que o participante inscrito já sabe jogar de acordo com essas regras.</span></label>
       <label class="check"><input id="autorizaDivulgacao" type="checkbox" required>
