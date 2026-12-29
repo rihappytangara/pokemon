@@ -1,7 +1,7 @@
 /* Construtor de deck com a base de cartas TCGdex (https://tcgdex.dev).
  * Expõe window.Deck com: iniciar(elementos), texto(), validar(), limpar().
  * Regras verificadas: 60 cartas, no máximo 4 cópias com o mesmo nome
- * (energia básica liberada) e pelo menos 1 Pokémon Básico.
+ * (Energia básica liberada: "Basic ... Energy" / "Energia ... Básica") e pelo menos 1 Pokémon Básico.
  */
 (function () {
   const API = 'https://api.tcgdex.net/v2';
@@ -38,6 +38,12 @@
     const prefixo = (String(id).match(/^[a-z]+/) || [''])[0];
     const i = SERIES.indexOf(prefixo);
     return i < 0 ? SERIES.length : i;
+  }
+  /** Energia básica pelo nome: "Basic ... Energy" ou "Energia ... Básica". Pode ter mais de 4 cópias. */
+  function ehEnergiaBasica_(nome) {
+    const n = semAcento_(nome);
+    return (n.indexOf('basic') >= 0 && n.indexOf('energy') >= 0) ||
+           (n.indexOf('energia') >= 0 && n.indexOf('basica') >= 0);
   }
   function categoria_(c) {
     const s = semAcento_(c);
@@ -138,7 +144,7 @@
         nomeEn: det.name,
         cat: cat,
         basico: cat === 'pokemon' && semAcento_(det.stage).indexOf('basic') === 0,
-        energiaBasica: cat === 'energy' && semAcento_(det.energyType).indexOf('basic') === 0,
+        energiaBasica: cat === 'energy' && (semAcento_(det.energyType).indexOf('basic') === 0 || ehEnergiaBasica_(det.name) || ehEnergiaBasica_(nomesPt[c.id])),
         sigla: await sigla_(setId),
         numero: String(det.localId || c.id.split('-').pop()).replace(/^0+(?=\d)/, ''),
         img: det.image || c.img || '',
@@ -192,7 +198,7 @@
     if (t !== 60) erros.push('O deck tem ' + t + ' cartas. São necessárias exatamente 60.');
     const porNome = {};
     deck.forEach(function (x) {
-      if (x.energiaBasica) return;
+      if (x.energiaBasica || (x.cat === 'energy' && (ehEnergiaBasica_(x.nomeEn) || ehEnergiaBasica_(x.nome)))) return;
       const k = semAcento_(x.nomeEn);
       porNome[k] = porNome[k] || { nome: x.nomeEn, qtd: 0 };
       porNome[k].qtd += x.qtd;

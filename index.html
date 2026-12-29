@@ -406,7 +406,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--marinho);margin:12px 
       if (!m) { erros.push('Linha fora do padrão: "' + l + '"'); return; }
       if (!secoes) erros.push('A carta "' + l + '" está antes de uma seção (Pokémon, Treinador ou Energia).');
       const q = Number(m[1]); total += q; temCarta = true;
-      if (!/^basic\s.*energy$|^energia\s.*b[aá]sica/i.test(m[2])) {
+      if (!(/basic/i.test(m[2]) && /energy/i.test(m[2])) && !(/energia/i.test(m[2]) && /b[aá]sica/i.test(m[2]))) {
         const k = m[2].toLowerCase(); porNome[k] = (porNome[k] || 0) + q;
       }
     });
