@@ -127,10 +127,28 @@
       const leg = document.createElement('span');
       leg.className = 'legenda';
       const setId = c.id.split('-').slice(0, -1).join('-');
-      leg.textContent = c.nome + ' · ' + (siglas[setId] || setId.toUpperCase()) + ' ' + c.id.split('-').pop().replace(/^0+(?=\d)/, '');
+      leg.dataset.set = setId;
+      leg.dataset.rotulo = c.nome;
+      leg.dataset.numero = c.id.split('-').pop().replace(/^0+(?=\d)/, '');
+      leg.textContent = c.nome + ' · ' + (siglas[setId] || setId.toUpperCase()) + ' ' + leg.dataset.numero;
       b.appendChild(leg);
       b.addEventListener('click', function () { adicionar(c, b); });
       el.resultados.appendChild(b);
+    });
+    completarSiglas_();
+  }
+
+  /** Troca o código interno da coleção (ex.: ME02.5) pela sigla impressa na carta (ex.: ASC). */
+  function completarSiglas_() {
+    const faltam = {};
+    el.resultados.querySelectorAll('.legenda[data-set]').forEach(function (leg) {
+      if (!siglas[leg.dataset.set]) faltam[leg.dataset.set] = true;
+    });
+    Object.keys(faltam).slice(0, 12).forEach(async function (setId) {
+      await sigla_(setId);
+      el.resultados.querySelectorAll('.legenda[data-set="' + setId.replace(/"/g, '') + '"]').forEach(function (leg) {
+        leg.textContent = leg.dataset.rotulo + ' · ' + siglas[setId] + ' ' + leg.dataset.numero;
+      });
     });
   }
 
