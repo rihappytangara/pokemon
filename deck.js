@@ -126,7 +126,8 @@
       }
       const leg = document.createElement('span');
       leg.className = 'legenda';
-      leg.textContent = c.nome + ' · ' + c.id.split('-')[0].toUpperCase() + ' ' + c.id.split('-').pop().replace(/^0+(?=\d)/, '');
+      const setId = c.id.split('-').slice(0, -1).join('-');
+      leg.textContent = c.nome + ' · ' + (siglas[setId] || setId.toUpperCase()) + ' ' + c.id.split('-').pop().replace(/^0+(?=\d)/, '');
       b.appendChild(leg);
       b.addEventListener('click', function () { adicionar(c, b); });
       el.resultados.appendChild(b);
