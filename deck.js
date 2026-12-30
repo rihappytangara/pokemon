@@ -61,6 +61,14 @@
     if (termo.length < 3) { el.statusBusca.textContent = 'Digite pelo menos 3 letras do nome da carta.'; return; }
     el.statusBusca.textContent = 'Buscando "' + termo + '"…';
 
+    // Busca por código: "MEG 001", "MEG 1", "MEG 001/132", "PR-SV 129" ou "001/132".
+    const porCodigo = await buscarPorCodigo_(termo);
+    if (minha !== buscaAtual) return;
+    if (porCodigo && porCodigo.length) {
+      mostrarResultados_(porCodigo, porCodigo.length + ' carta(s) com esse código. Toque para adicionar ao deck.');
+      return;
+    }
+
     const q = encodeURIComponent(termo);
     const [pt, en] = await Promise.allSettled([
       getJson_(API + '/pt/cards?name=' + q),
@@ -88,11 +96,20 @@
         return a.id.localeCompare(b.id, undefined, { numeric: true });
       });
 
-    if (!lista.length) { el.statusBusca.textContent = 'Nenhuma carta encontrada. Tente o nome em inglês ou em português.'; return; }
-    const exibidas = lista.slice(0, 60);
-    el.statusBusca.textContent = lista.length > 60
-      ? lista.length + ' cartas encontradas. Mostrando as 60 mais recentes — refine a busca se não achar.'
-      : lista.length + ' carta(s) encontrada(s). Toque para adicionar ao deck.';
+    if (!lista.length) {
+      el.statusBusca.textContent = porCodigo
+        ? 'Nenhuma carta encontrada com esse código. Confira a sigla e o número impressos no canto da carta (ex.: MEG 001 ou 001/132).'
+        : 'Nenhuma carta encontrada. Tente o nome em inglês ou em português, ou o código da carta (ex.: MEG 001).';
+      return;
+    }
+    mostrarResultados_(lista.slice(0, 60), lista.length > 60
+      ? lista.length + ' cartas encontradas. Mostrando as 60 mais recentes — refine a busca ou use o código da carta (ex.: MEG 001).'
+      : lista.length + ' carta(s) encontrada(s). Toque para adicionar ao deck.');
+  }
+
+  function mostrarResultados_(exibidas, mensagem) {
+    el.resultados.replaceChildren();
+    el.statusBusca.textContent = mensagem;
     exibidas.forEach(function (c) {
       const b = document.createElement('button');
       b.type = 'button';
@@ -114,6 +131,46 @@
       b.addEventListener('click', function () { adicionar(c, b); });
       el.resultados.appendChild(b);
     });
+  }
+
+  /** Entende o código impresso na carta. Devolve null se o texto não parece um código. */
+  function lerCodigo_(termo) {
+    const t = termo.trim().replace(/\s+/g, ' ');
+    let m = t.match(/^([A-Za-z][A-Za-z0-9]{1,4}(?:-[A-Za-z0-9]{1,5})?)\s*[- ]\s*([A-Za-z]{0,3}\d{1,3})(?:\s*\/\s*(\d{1,3}))?$/);
+    if (m) return { sigla: m[1].toUpperCase(), numero: m[2], total: m[3] ? Number(m[3]) : 0 };
+    m = t.match(/^([A-Za-z]{0,3}\d{1,3})\s*\/\s*(\d{1,3})$/);
+    if (m) return { sigla: '', numero: m[1], total: Number(m[2]) };
+    return null;
+  }
+
+  async function buscarPorCodigo_(termo) {
+    const cod = lerCodigo_(termo);
+    if (!cod) return null;
+    const filtro = cod.sigla
+      ? 'abbreviation.official=eq:' + encodeURIComponent(cod.sigla)
+      : 'cardCount.official=eq:' + cod.total;
+    let sets;
+    try { sets = await getJson_(API + '/en/sets?' + filtro); } catch (e) { return []; }
+    sets = (sets || []).filter(function (st) {
+      return /^[a-z]/.test(st.id) && (!cod.sigla || !cod.total || !st.cardCount || st.cardCount.official === cod.total);
+    }).sort(function (a, b) { return ordemSerie_(a.id) - ordemSerie_(b.id) || b.id.localeCompare(a.id, undefined, { numeric: true }); })
+      .slice(0, 8);
+    // Número sem zeros à esquerda ("001" -> "1"); letras (TG, GG, SV) ficam.
+    const numero = cod.numero.replace(/^([A-Za-z]*)0+(?=\d)/, '$1');
+    const cartas = await Promise.all(sets.map(async function (st) {
+      try {
+        const [en, pt] = await Promise.allSettled([
+          getJson_(API + '/en/sets/' + encodeURIComponent(st.id) + '/' + encodeURIComponent(numero)),
+          getJson_(API + '/pt/sets/' + encodeURIComponent(st.id) + '/' + encodeURIComponent(numero))
+        ]);
+        const c = en.status === 'fulfilled' ? en.value : (pt.status === 'fulfilled' ? pt.value : null);
+        if (!c || !c.id) return null;
+        if (pt.status === 'fulfilled' && pt.value && pt.value.name) nomesPt[c.id] = pt.value.name;
+        if (cod.sigla) { siglas[st.id] = cod.sigla; guardar_(CHAVE_SIGLAS, siglas); }
+        return { id: c.id, nome: nomesPt[c.id] || c.name, img: c.image || (pt.value && pt.value.image) };
+      } catch (e) { return null; }
+    }));
+    return cartas.filter(Boolean);
   }
 
   async function sigla_(setId) {
